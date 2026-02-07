@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+@layer base {
+  #root {
+    min-height: 100dvh;
+  }
+  button{
+    cursor: pointer;
+  }
+}
