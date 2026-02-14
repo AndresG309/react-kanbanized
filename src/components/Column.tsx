@@ -1,36 +1,62 @@
 import { useState } from 'react'
-import { PostIt } from './PostIt.tsx'
+import type { ColumnType, PostitType } from '../types.tsx'
+import { PostIt } from './Postit.tsx'
 
-type ColumnProps = {
-  id: number
-  title: string
-  color: string
-  postIts: {
-    id: number
-    text: string
-    column: number
-  }[]
-  editColumn: (columnId: number, changes: object) => void
+type PropsTypes = {
+  Postits: PostitType[]
+  editColumn: (columnId: string, changes: object) => void
+  createNewPostit: (columnId: string) => void
+  editPostit: (data: PostitType) => void
+  movePostit: (PostitId: string, newColumn: string) => void
 }
 
-export function Column({ id, title, color, postIts, editColumn }: ColumnProps) {
-  const filteredPostIts = postIts.filter((postIt) => postIt.column === id)
-  const [isEditingTitle, setIsEditingTitle] = useState(true)
+export function Column({
+  id,
+  title,
+  color,
+  Postits,
+  editColumn,
+  createNewPostit,
+  editPostit,
+  movePostit,
+}: ColumnType & PropsTypes) {
+  const [isEditingTitle, setIsEditingTitle] = useState(false)
 
   function handleChange(e) {
     const newValue = { [e.target.name]: e.target.value }
     editColumn(id, newValue)
   }
+  function handleDragOver(e) {
+    e.preventDefault()
+  }
+  function handleDrop(e) {
+    const PostitId = localStorage.getItem('PostitId')
+    if (!PostitId) return
+    // Create new post It
+    if (PostitId === 'creating') {
+      createNewPostit(id)
+      return
+    }
+    // Change existing Postit position
+    movePostit(PostitId, id)
+    // Reset saved id
+    localStorage.setItem('PostitId', '')
+  }
 
   return (
-    <section className="w-58 shrink-0 min-h-96 rounded-lg bg-gray-300 border overflow-hidden p-2">
-      <div className="relative flex flex-row justify-center min-h-10">
+    <section
+      className="w-58 shrink-0 min-h-96 rounded-lg bg-gray-300 border overflow-hidden p-2"
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
+      <header className="relative flex flex-row justify-center min-h-10">
         {isEditingTitle ? (
           <input
             type="text"
             name="title"
             value={title}
             onChange={handleChange}
+            autoFocus
             onBlur={() => setIsEditingTitle(false)}
             className={`text-center outline-0 ${color}`}
           />
@@ -42,14 +68,13 @@ export function Column({ id, title, color, postIts, editColumn }: ColumnProps) {
             {title}
           </h3>
         )}
-      </div>
+      </header>
       <hr />
       <div className="flex flex-col gap-3 items-center">
-        {filteredPostIts.map((postIt) => (
-          <PostIt key={postIt.id} id={postIt.id} text={postIt.text}></PostIt>
+        {Postits.map((Postit) => (
+          <PostIt key={Postit.id} {...Postit} editPostit={editPostit}></PostIt>
         ))}
       </div>
-      <button>Agregar +</button>
     </section>
   )
 }
