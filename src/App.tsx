@@ -1,104 +1,105 @@
-import type { PostitType, ColumnType } from './types.tsx'
+import type { TaskType, BoardType } from './helpers/types.ts'
 import { useState, useEffect } from 'react'
 import { v4 as uuidv4 } from 'uuid'
-import { Column } from './components/Column.tsx'
+import { Board } from './components/Board.tsx'
 import { Trashcan } from './components/Trashcan.tsx'
 import { PostitBlock } from './components/PostitBlock.tsx'
+import { TaskEditor } from './components/TaskEditor.tsx'
 
-const column1 = uuidv4()
-const column2 = uuidv4()
-const column3 = uuidv4()
-const DEFAULT_PostitS = [
+const board1 = uuidv4()
+const board2 = uuidv4()
+const board3 = uuidv4()
+const DEFAULT_TaskS = [
   {
     id: uuidv4(),
     text: 'Definir requisitos del proyecto',
     description: '',
-    column: column1,
+    board: board1,
   },
   {
     id: uuidv4(),
     text: 'Diseñar wireframes en Figma',
     description: '',
-    column: column1,
+    board: board1,
   },
   {
     id: uuidv4(),
     text: 'Crear estructura HTML base',
     description: '',
-    column: column2,
+    board: board2,
   },
   {
     id: uuidv4(),
     text: 'Aplicar estilos con CSS',
     description: '',
-    column: column2,
+    board: board2,
   },
   {
     id: uuidv4(),
     text: 'Agregar interactividad con JavaScript',
     description: '',
-    column: column3,
+    board: board3,
   },
   {
     id: uuidv4(),
     text: 'Revisar y corregir errores',
     description: '',
-    column: column3,
+    board: board3,
   },
 ]
 const DEFAULT_COLUMNS = [
   {
-    id: column1,
+    id: board1,
     title: 'todo',
     color: 'text-amber-800',
   },
   {
-    id: column2,
+    id: board2,
     title: 'in progress',
     color: 'text-blue-400',
   },
   {
-    id: column3,
+    id: board3,
     title: 'done',
     color: 'text-green-400',
   },
 ]
 
 function App() {
-  const [columns, setColumns] = useState<ColumnType[]>(() => {
-    const savedColumns = localStorage.getItem('columns')
-    console.log('loaded columns')
-    return savedColumns ? JSON.parse(savedColumns) : []
+  const [boards, setBoards] = useState<BoardType[]>(() => {
+    const savedBoards = localStorage.getItem('boards')
+    console.log('loaded boards')
+    return savedBoards ? JSON.parse(savedBoards) : []
   })
-  const [Postits, setPostits] = useState<PostitType[]>(() => {
-    const savedPostits = localStorage.getItem('Postits')
-    console.log('loaded Postits')
-    return savedPostits ? JSON.parse(savedPostits) : []
+  const [tasks, setTasks] = useState<TaskType[]>(() => {
+    const savedTasks = localStorage.getItem('Tasks')
+    console.log('Tasks loaded')
+    return savedTasks ? JSON.parse(savedTasks) : []
   })
-  const [isEditingPostit, setIsEditingPostit] = useState(false)
-  const [editorData, setEditorData] = useState<PostitType>({
+  const [isEditingTask, setIsEditingTask] = useState(false)
+  const [editorData, setEditorData] = useState<TaskType>({
     // This number values are only for initialization
-    // No existing column or Postit should have "-1" for id
+    // No existing board or Task should have "-1" for id
     id: uuidv4(),
     text: '',
     description: '',
-    column: '',
+    board: '',
   })
 
   // Localstorage
   useEffect(() => {
-    localStorage.setItem('columns', JSON.stringify(columns))
-    console.log('Save Columns')
-  }, [columns])
+    localStorage.setItem('boards', JSON.stringify(boards))
+    console.log('Save Board')
+  }, [boards])
   useEffect(() => {
-    localStorage.setItem('Postits', JSON.stringify(Postits))
-    console.log('Save Postits')
-  }, [Postits])
+    localStorage.setItem('Tasks', JSON.stringify(tasks))
+    console.log('Save Tasks')
+  }, [tasks])
   // End Localstorage
 
   // Functions
-  function createNewColumn() {
-    setColumns((prev) => [
+  function createNewBoard() {
+    setBoards((prev) => [
       ...prev,
       {
         id: uuidv4(),
@@ -107,35 +108,55 @@ function App() {
       },
     ])
   }
-  function editColumn(columnId: string, changes: object) {
-    const newColumns = [...columns].map((column) => {
-      if (column.id !== columnId) return column
-      return { ...column, ...changes }
+  function editBoard(boardId: string, changes: object) {
+    const newBoard = [...boards].map((board) => {
+      if (board.id !== boardId) return board
+      return { ...board, ...changes }
     })
-    setColumns(newColumns)
+    setBoards(newBoard)
   }
-  function createNewPostit(columnId: string) {
-    const newPostit: PostitType = {
+  function createNewTask(boardId: string, beforeId: string) {
+    const newList = [...tasks]
+    const newTask: TaskType = {
       id: uuidv4(),
       text: '',
       description: '',
-      column: columnId,
+      board: boardId,
     }
-    setPostits((prev) => [...prev, newPostit])
-    enablePostitEditor(newPostit)
+
+    if (beforeId === '') {
+      newList.push(newTask)
+    } else {
+      const indexToPlace = newList.findIndex((postIt) => postIt.id === beforeId)
+      newList.splice(indexToPlace, 0, newTask)
+    }
+
+    setTasks(newList)
+    enableTaskEditor(newTask)
   }
-  function movePostit(PostitId: string, newColumn: string) {
-    const newList = [...Postits].map((Postit) => {
-      if (Postit.id !== PostitId) return Postit
-      return { ...Postit, column: newColumn }
-    })
-    setPostits(newList)
+  function moveTask(id: string, boardId: string, beforeId: string) {
+    let newList = [...tasks]
+    if (beforeId !== id) {
+      let currentPostIt = newList.find((postIt) => postIt.id === id)
+      if (!currentPostIt) return
+      currentPostIt = { ...currentPostIt, board: boardId }
+      newList = newList.filter((postIt) => postIt.id !== id)
+
+      if (beforeId === '') {
+        newList.push(currentPostIt)
+      } else {
+        const newIndex = newList.findIndex((postIt) => postIt.id === beforeId)
+        newList.splice(newIndex, 0, currentPostIt)
+      }
+    }
+
+    setTasks(newList)
   }
-  function deletePostit(id: string) {
-    setPostits((prev) => prev.filter((Postit) => Postit.id !== id))
+  function deleteTask(id: string) {
+    setTasks((prev) => prev.filter((Task) => Task.id !== id))
   }
-  function enablePostitEditor(data: PostitType) {
-    setIsEditingPostit(true)
+  function enableTaskEditor(data: TaskType) {
+    setIsEditingTask(true)
     setEditorData(data)
   }
   function handleEditorChanges(e) {
@@ -144,13 +165,13 @@ function App() {
       [e.target.name]: e.target.value,
     })
   }
-  function handleEditorSubmit(e) {
-    const newPostits = [...Postits].map((Postit) => {
-      if (Postit.id !== editorData.id) return Postit
+  function handleEditorSubmit() {
+    const newTasks = [...tasks].map((Task) => {
+      if (Task.id !== editorData.id) return Task
       return editorData
     })
-    setPostits(newPostits)
-    setIsEditingPostit(false)
+    setTasks(newTasks)
+    setIsEditingTask(false)
   }
 
   return (
@@ -160,29 +181,29 @@ function App() {
           <h1 className="text-5xl font-bold text-center">Kanbanized</h1>
           <div className="flex flex-row w-full justify-center gap-2">
             <button
-              onClick={createNewColumn}
+              onClick={createNewBoard}
               className="bg-fuchsia-300 rounded-lg p-1"
             >
-              Crear columna
+              Create Board
             </button>
             <button
               onClick={() => {
-                localStorage.removeItem('columns')
-                localStorage.removeItem('Postits')
-                setPostits([])
-                setColumns([])
+                localStorage.removeItem('board')
+                localStorage.removeItem('Tasks')
+                setTasks([])
+                setBoards([])
               }}
               className="bg-red-400 rounded-lg p-1"
             >
-              Borrar Todo
+              Delete All
             </button>
             <button
               onClick={() => {
-                localStorage.setItem('columns', JSON.stringify(DEFAULT_COLUMNS))
-                setColumns(DEFAULT_COLUMNS)
+                localStorage.setItem('board', JSON.stringify(DEFAULT_COLUMNS))
+                setBoards(DEFAULT_COLUMNS)
                 //
-                localStorage.setItem('Postits', JSON.stringify(DEFAULT_PostitS))
-                setPostits(DEFAULT_PostitS)
+                localStorage.setItem('Tasks', JSON.stringify(DEFAULT_TaskS))
+                setTasks(DEFAULT_TaskS)
               }}
               className="bg-blue-200 rounded-lg p-1"
             >
@@ -192,51 +213,35 @@ function App() {
           <hr />
         </header>
         <main className="flex flex-row gap-4 p-6 overflow-x-auto justify-between">
-          {columns.map((column) => {
-            const filteredPostits = Postits.filter(
-              (Postit) => Postit.column === column.id,
+          {boards.map((board) => {
+            const filteredTasks = tasks.filter(
+              (task) => task.board === board.id,
             )
             return (
-              <Column
-                key={column.id}
-                {...column}
-                Postits={filteredPostits}
-                editColumn={editColumn}
-                createNewPostit={createNewPostit}
-                editPostit={enablePostitEditor}
-                movePostit={movePostit}
-              ></Column>
+              <Board
+                key={board.id}
+                {...board}
+                tasks={filteredTasks}
+                editBoard={editBoard}
+                createNewTask={createNewTask}
+                editTask={enableTaskEditor}
+                moveTask={moveTask}
+              ></Board>
             )
           })}
         </main>
       </div>
       {/** Absolute Elements */}
-      {isEditingPostit && (
-        <div className="absolute top-0 left-0 w-full h-full bg-gray-700/70 backdrop-blur-xs z-5">
-          <div className="mx-auto w-80 h-80 p-3 bg-red-400">
-            <textarea
-              name="text"
-              className="w-full outline-0 resize-none font-bold"
-              autoFocus
-              rows={2}
-              value={editorData.text}
-              onChange={handleEditorChanges}
-            />
-            <hr />
-            <textarea
-              className="w-full outline-0 resize-none"
-              rows={8}
-              name="description"
-              value={editorData.description}
-              onChange={handleEditorChanges}
-            />
-            <button onClick={handleEditorSubmit}>Volver</button>
-          </div>
-        </div>
+      {isEditingTask && (
+        <TaskEditor
+          editorData={editorData}
+          handleEditorChanges={handleEditorChanges}
+          handleEditorSubmit={handleEditorSubmit}
+        />
       )}
       <div className="absolute right-0 top-0 flex flex-col gap-2 w-14">
         <PostitBlock />
-        <Trashcan deletePostit={deletePostit}/>
+        <Trashcan deleteTask={deleteTask} />
       </div>
     </div>
   )

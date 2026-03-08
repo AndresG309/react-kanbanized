@@ -1,23 +1,22 @@
 import { useState } from 'react'
 
 type PropTypes = {
-  deletePostit: (id: string) => void
+  deleteTask: (id: string) => void
 }
 
-export function Trashcan({ deletePostit }: PropTypes) {
+export function Trashcan({ deleteTask }: PropTypes) {
   const [active, setActive] = useState(false)
-  function handleDragOver(e) {
+  function handleDragOver(e: React.DragEvent) {
     e.preventDefault()
     setActive(true)
   }
   function handleDragLeave() {
     setActive(false)
   }
-  function handleDrop(e) {
+  function handleDrop(e: React.DragEvent) {
     setActive(false)
-    const PostitId = localStorage.getItem('PostitId')
-    if (!PostitId || PostitId === 'creating') return
-    deletePostit(PostitId)
+    const taskId = e.dataTransfer.getData('taskId')
+    deleteTask(taskId)
   }
 
   return (
@@ -28,7 +27,8 @@ export function Trashcan({ deletePostit }: PropTypes) {
       onDrop={handleDrop}
     >
       <img
-        src="https://clipart-library.com/image_gallery2/Trash-Can-PNG-Image.png"
+        draggable={false}
+        src="src\assets\Trash-Can-PNG-Image.png"
         alt="Trashcan Icon"
       />
     </div>
