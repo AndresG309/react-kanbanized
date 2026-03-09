@@ -28,7 +28,7 @@ export function Trashcan({ deleteTask }: PropTypes) {
     >
       <img
         draggable={false}
-        src="src\assets\Trash-Can-PNG-Image.png"
+        src="\src\assets\Trash-Can-PNG-Image.png"
         alt="Trashcan Icon"
       />
     </div>
