@@ -67,9 +67,8 @@ const DEFAULT_BOARDS = [
 ]
 
 export default function ProjectPage() {
-
   // Router
-  const routeParams = useParams()
+  const { projectId } = useParams()
 
   // States
   const [boards, setBoards] = useState<BoardType[]>(() => {
@@ -92,7 +91,7 @@ export default function ProjectPage() {
     board: '',
   })
 
-  // Localstorage
+  // Effects
   useEffect(() => {
     localStorage.setItem('boards', JSON.stringify(boards))
     console.log('Save Board')
@@ -101,7 +100,9 @@ export default function ProjectPage() {
     localStorage.setItem('Tasks', JSON.stringify(tasks))
     console.log('Save Tasks')
   }, [tasks])
-  // End Localstorage
+  useEffect(() => {
+    console.log(projectId)
+  }, [projectId])
 
   // Functions
   function createNewBoard() {
