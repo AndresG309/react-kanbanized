@@ -2,8 +2,8 @@ import type { TaskType } from '../helpers/types'
 
 type PropsTypes = {
   editorData: TaskType
-  handleEditorChanges: (e: any) => void
-  handleEditorSubmit: (e: any) => void
+  handleEditorChanges: (e) => void
+  handleEditorSubmit: (e) => void
 }
 
 export function TaskEditor({

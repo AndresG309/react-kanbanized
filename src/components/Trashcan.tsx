@@ -6,14 +6,14 @@ type PropTypes = {
 
 export function Trashcan({ deleteTask }: PropTypes) {
   const [active, setActive] = useState(false)
-  function handleDragOver(e: ) {
+  function handleDragOver(e) {
     e.preventDefault()
     setActive(true)
   }
   function handleDragLeave() {
     setActive(false)
   }
-  function handleDrop(e: ) {
+  function handleDrop(e) {
     setActive(false)
     const taskId = e.dataTransfer.getData('taskId')
     deleteTask(taskId)
