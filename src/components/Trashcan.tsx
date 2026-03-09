@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import trashcanImgURL from '../assets/Trash-Can-PNG-Image.png'
 
 type PropTypes = {
   deleteTask: (id: string) => void
@@ -26,11 +27,7 @@ export function Trashcan({ deleteTask }: PropTypes) {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <img
-        draggable={false}
-        src="\src\assets\Trash-Can-PNG-Image.png"
-        alt="Trashcan Icon"
-      />
+      <img draggable={false} src={trashcanImgURL} alt="Trashcan Icon" />
     </div>
   )
 }

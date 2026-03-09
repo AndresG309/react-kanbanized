@@ -1,5 +1,8 @@
+import postitImgURL from '../assets/vecteezy_sticky-note-paper-transparent_22299312.png'
+import postitBlockImgURL from '../assets/vecteezy_cube-stack-of-rainbow-pastel-sticky-notes-isolated-on_67247154.png'
+
 const img = new Image()
-img.src = '\\src\\assets\\vecteezy_sticky-note-paper-transparent_22299312.png'
+img.src = postitImgURL
 
 export function PostitBlock() {
   return (
@@ -12,7 +15,7 @@ export function PostitBlock() {
     >
       <img
         className="-scale-x-100"
-        src="\src\assets\vecteezy_cube-stack-of-rainbow-pastel-sticky-notes-isolated-on_67247154.png"
+        src={postitBlockImgURL}
         alt="Task Block Icon"
       />
     </div>
