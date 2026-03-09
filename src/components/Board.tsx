@@ -28,14 +28,14 @@ export function Board({
     editBoard(id, newValue)
   }
   // Drag Functions
-  function handleDragOver(e: React.DragEvent) {
+  function handleDragOver(e) {
     e.preventDefault()
     highlightIndicator(e)
   }
   function handleDragleave() {
     clearHighlights()
   }
-  function handleDrop(e: React.DragEvent) {
+  function handleDrop(e) {
     clearHighlights()
     const taskId = e.dataTransfer.getData('taskId')
     const indicators = getIndicators()
@@ -52,9 +52,9 @@ export function Board({
   }
   // Drag Functions - Indicators
   function getIndicators() {
-    return Array.from(document.querySelectorAll(`[data-board="${id}"]`))
+    return Array.from(document.querySelectorAll<HTMLElement>(`[data-board="${id}"]`))
   }
-  function getNearestIndicator(e: React.DragEvent, indicators: Element[]) {
+  function getNearestIndicator(e, indicators) {
     const nearest = indicators.reduce(
       (closest, child) => {
         const box = child.getBoundingClientRect()
@@ -79,7 +79,7 @@ export function Board({
       i.style.opacity = '0'
     })
   }
-  function highlightIndicator(e: React.DragEvent) {
+  function highlightIndicator(e) {
     clearHighlights()
     const indicators = getIndicators()
     const currentIndicator = getNearestIndicator(e, indicators)

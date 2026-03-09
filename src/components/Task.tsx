@@ -14,7 +14,7 @@ export function PostIt({
 }: TaskType & PropsTypes) {
   const myInfo: TaskType = { id, text, description, board }
 
-  function handleDragStart(e: React.DragEvent) {
+  function handleDragStart(e: ) {
     e.dataTransfer.setData('taskId', id)
   }
 
