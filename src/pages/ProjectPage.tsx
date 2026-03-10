@@ -1,82 +1,30 @@
-import type { TaskType, BoardType } from '../helpers/types.ts'
+import type {
+  TaskType,
+  BoardChanges,
+  BoardId,
+  BoardsList,
+  TasksList,
+} from '../helpers/types.ts'
 import { useState, useEffect } from 'react'
 import { v4 as uuidv4 } from 'uuid'
-import { Board } from '../components/Board.tsx'
-import { Trashcan } from '../components/Trashcan.tsx'
-import { PostitBlock } from '../components/PostitBlock.tsx'
-import { TaskEditor } from '../components/TaskEditor.tsx'
+import { Board } from '../components/Board'
+import { Trashcan } from '../components/Trashcan'
+import { PostitBlock } from '../components/PostitBlock'
+import { TaskEditor } from '../components/TaskEditor'
 import { useParams } from 'react-router'
-
-const board1 = uuidv4()
-const board2 = uuidv4()
-const board3 = uuidv4()
-const DEFAULT_TASKS = [
-  {
-    id: uuidv4(),
-    text: 'Definir requisitos del proyecto',
-    description: '',
-    board: board1,
-  },
-  {
-    id: uuidv4(),
-    text: 'Diseñar wireframes en Figma',
-    description: '',
-    board: board1,
-  },
-  {
-    id: uuidv4(),
-    text: 'Crear estructura HTML base',
-    description: '',
-    board: board2,
-  },
-  {
-    id: uuidv4(),
-    text: 'Aplicar estilos con CSS',
-    description: '',
-    board: board2,
-  },
-  {
-    id: uuidv4(),
-    text: 'Agregar interactividad con JavaScript',
-    description: '',
-    board: board3,
-  },
-  {
-    id: uuidv4(),
-    text: 'Revisar y corregir errores',
-    description: '',
-    board: board3,
-  },
-]
-const DEFAULT_BOARDS = [
-  {
-    id: board1,
-    title: 'todo',
-    color: 'text-amber-800',
-  },
-  {
-    id: board2,
-    title: 'in progress',
-    color: 'text-blue-400',
-  },
-  {
-    id: board3,
-    title: 'done',
-    color: 'text-green-400',
-  },
-]
+import { DEFAULT_TASKS, DEFAULT_BOARDS } from '../helpers/tasks&BoardsMocks.ts'
 
 export default function ProjectPage() {
   // Router
   const { projectId } = useParams()
 
   // States
-  const [boards, setBoards] = useState<BoardType[]>(() => {
+  const [boards, setBoards] = useState<BoardsList>(() => {
     const savedBoards = localStorage.getItem('boards')
     console.log('loaded boards')
     return savedBoards ? JSON.parse(savedBoards) : []
   })
-  const [tasks, setTasks] = useState<TaskType[]>(() => {
+  const [tasks, setTasks] = useState<TasksList>(() => {
     const savedTasks = localStorage.getItem('Tasks')
     console.log('Tasks loaded')
     return savedTasks ? JSON.parse(savedTasks) : []
@@ -115,7 +63,7 @@ export default function ProjectPage() {
       },
     ])
   }
-  function editBoard(boardId: string, changes: object) {
+  function editBoard(boardId: BoardId, changes: BoardChanges) {
     const newBoard = [...boards].map((board) => {
       if (board.id !== boardId) return board
       return { ...board, ...changes }

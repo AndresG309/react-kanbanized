@@ -1,14 +1,21 @@
 import { useState } from 'react'
-import type { BoardType, TaskType } from '../helpers/types.tsx'
-import { PostIt } from './Task.tsx'
-import { Separator } from './Separator.tsx'
+import type {
+  BoardChanges,
+  BoardId,
+  BoardType,
+  TaskId,
+  TasksList,
+  TaskType,
+} from '../helpers/types'
+import { Task } from './Task'
+import { Separator } from './Separator'
 
-type PropsTypes = {
-  tasks: TaskType[]
-  editBoard: (boardId: string, changes: object) => void
-  createNewTask: (boardId: string, beforeId: string) => void
+type PropsTypes = BoardType & {
+  tasks: TasksList
+  editBoard: (boardId: BoardId, changes: BoardChanges) => void
+  createNewTask: (boardId: BoardId, beforeId: TaskId) => void
   editTask: (data: TaskType) => void
-  moveTask: (id: string, board: string, beforeId: string) => void
+  moveTask: (id: TaskId, board: BoardId, beforeId: TaskId) => void
 }
 
 export function Board({
@@ -20,7 +27,7 @@ export function Board({
   createNewTask,
   editTask,
   moveTask,
-}: BoardType & PropsTypes) {
+}: PropsTypes) {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
 
   function handleChange(e) {
@@ -52,7 +59,9 @@ export function Board({
   }
   // Drag Functions - Indicators
   function getIndicators() {
-    return Array.from(document.querySelectorAll<HTMLElement>(`[data-board="${id}"]`))
+    return Array.from(
+      document.querySelectorAll<HTMLElement>(`[data-board="${id}"]`),
+    )
   }
   function getNearestIndicator(e, indicators) {
     const nearest = indicators.reduce(
@@ -116,7 +125,7 @@ export function Board({
       <hr />
       <div>
         {tasks.map((task) => (
-          <PostIt key={task.id} {...task} editTask={editTask}></PostIt>
+          <Task key={task.id} task={task} editTask={editTask}></Task>
         ))}
         <Separator beforeId="" boardId={id} />
       </div>
