@@ -31,9 +31,7 @@ export default function ProjectPage() {
   })
   const [isEditingTask, setIsEditingTask] = useState(false)
   const [editorData, setEditorData] = useState<TaskType>({
-    // This number values are only for initialization
-    // No existing board or Task should have "-1" for id
-    id: uuidv4(),
+    id: '',
     text: '',
     description: '',
     board: '',
@@ -75,6 +73,7 @@ export default function ProjectPage() {
     const newTask: TaskType = {
       id: uuidv4(),
       text: '',
+      
       description: '',
       board: boardId,
     }
